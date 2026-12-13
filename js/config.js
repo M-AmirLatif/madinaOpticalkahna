@@ -73,6 +73,7 @@ const SHOP_CONFIG = {
     sun: [
       { id: "all", name: "All Sunglasses" },
       { id: "UV", name: "100% UV Protection" },
+      { id: "Protective", name: "Protective" },
       { id: "Stylish", name: "Stylish" },
       { id: "Branded", name: "Branded (Gucci, Hermes, YSL)" },
       { id: "Wayfarer", name: "Wayfarer" }
@@ -102,7 +103,7 @@ const SHOP_CONFIG = {
     frame: [
       { key: "code", label: "Model Code" },
       { key: "brand", label: "Brand" },
-      { key: "color", label: "Color" },
+      { key: "color", label: "Frame Color" },
       { key: "gender", label: "Gender" },
       { key: "material", label: "Material" },
       { key: "shape", label: "Shape" },

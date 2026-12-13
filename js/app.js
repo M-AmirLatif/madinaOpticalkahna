@@ -311,6 +311,17 @@
 
   // Fetch products (Supabase Cloud with fallback to products.json)
   async function fetchProducts() {
+    let staticProducts = [];
+    try {
+      const res = await fetch('products.json?v=20261213_152');
+      if (res.ok) {
+        const json = await res.json();
+        if (Array.isArray(json)) staticProducts = json;
+      }
+    } catch (err) {
+      console.warn('Could not preload products.json:', err);
+    }
+
     const sb = getPublicSupabase();
     if (sb) {
       try {
@@ -321,7 +332,27 @@
           .order('id', { ascending: true });
 
         if (!error && Array.isArray(data) && data.length > 0) {
-          state.allProducts = data.map(normalizeProductFromSupabase);
+          const sbProducts = data.map(normalizeProductFromSupabase);
+          const staticByCode = new Map(staticProducts.map(p => [p.code, p]));
+          const seenCodes = new Set();
+
+          const merged = sbProducts.map(p => {
+            seenCodes.add(p.code);
+            const staticItem = staticByCode.get(p.code);
+            if (staticItem && (staticItem.gender === 'Ladies' || staticItem.gender === 'Gents')) {
+              p.gender = staticItem.gender;
+              if (p.specs) p.specs.gender = staticItem.gender;
+            }
+            return p;
+          });
+
+          staticProducts.forEach(p => {
+            if (!seenCodes.has(p.code)) {
+              merged.push(p);
+            }
+          });
+
+          state.allProducts = merged;
           initRealtimeSubscription(sb);
           return;
         }
@@ -331,15 +362,7 @@
     }
 
     // Fallback to static products.json
-    try {
-      const res = await fetch('products.json?v=20261124_1605');
-      if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
-      const data = await res.json();
-      state.allProducts = Array.isArray(data) ? data : [];
-    } catch (err) {
-      console.error('Failed to load products.json:', err);
-      state.allProducts = [];
-    }
+    state.allProducts = staticProducts;
   }
 
   // Render Top Category Tabs
