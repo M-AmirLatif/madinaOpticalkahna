@@ -510,9 +510,13 @@
 
     // 4. Gender Filter
     if (state.filters.gender !== 'all') {
+      const fg = state.filters.gender.toLowerCase();
       list = list.filter(p => {
-        const g = p.specs?.gender || p.gender || '';
-        const fg = state.filters.gender.toLowerCase(); return g.toLowerCase().includes(fg) || g.toLowerCase().includes('unisex') || fg === 'all';
+        const g = (p.specs?.gender || p.gender || '').toLowerCase();
+        if (g.includes('unisex') || g === 'all') return true;
+        if (fg === 'gents' || fg === 'men') return g.includes('gents') || g.includes('men');
+        if (fg === 'ladies' || fg === 'women') return g.includes('ladies') || g.includes('women');
+        return g.includes(fg);
       });
     }
 
