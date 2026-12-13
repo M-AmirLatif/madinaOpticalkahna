@@ -701,10 +701,11 @@
     frame: [
       { key: "size", label: "Size (Eye-Bridge-Temple)", placeholder: "e.g. 52-16-140" },
       { key: "sideLength", label: "Temple Length", placeholder: "e.g. 140" },
-      { key: "material", label: "Material & Color", placeholder: "e.g. TR90 Black, Metal Gold" }
+      { key: "color", label: "Frame Color", placeholder: "e.g. Matte Black, Golden, Tortoise" },
+      { key: "material", label: "Frame Material", placeholder: "e.g. TR90 Flexible, Metal" }
     ],
     sun: [
-      { key: "color", label: "Color / Shades", placeholder: "e.g. B2 Black, Brown, Green" },
+      { key: "color", label: "Frame Color", placeholder: "e.g. B2 Black, Golden, B2 Brown" },
       { key: "uv", label: "UV Protection", placeholder: "e.g. 100% UV Protection (UV400)" }
     ],
     contact: [

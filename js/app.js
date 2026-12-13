@@ -270,6 +270,43 @@
   }
 
   function normalizeProductFromSupabase(p) {
+    const specs = { ...(p.specs || {}) };
+    const code = p.code || specs.code || '';
+    const name = p.name || '';
+    const typeStr = (p.type || '').toLowerCase();
+
+    // Ensure Frame Color matches product title for key SKUs
+    if (code === 'F-202' || code === 'F-204') specs.color = 'Golden';
+    else if (code === 'S-215') specs.color = 'Golden / Sun Touch Grey';
+    else if (code === 'F-104') specs.color = 'Ruby Red Transparent';
+    else if (code === 'F-107') specs.shape = 'Round (Kids)';
+    else if (code === 'F-175') specs.color = 'Golden & Honey';
+
+    // Standardize Gender: Women -> Ladies; Pink -> Ladies; solid Black (All/Unisex, non Cat-Eye) -> Gents
+    let gender = p.gender || specs.gender || 'Unisex / All';
+    const colLow = (specs.color || '').trim().toLowerCase();
+    const nameLow = name.toLowerCase();
+    const gLow = gender.trim().toLowerCase();
+    const solidBlack = new Set([
+      'black', 'black glossy', 'glossy black', 'black matte', 'matte black',
+      'black rimless', 'b2 black', 'z black', 'black (b2 black)', 'jet black (z black)'
+    ]);
+
+    if (gLow === 'women') {
+      gender = 'Ladies';
+    }
+    if (colLow.includes('pink') || nameLow.includes('pink')) {
+      gender = 'Ladies';
+    } else if (
+      solidBlack.has(colLow) &&
+      (gLow.includes('all') || gLow.includes('unisex')) &&
+      !typeStr.includes('cat-eye') &&
+      !nameLow.includes('cat eye')
+    ) {
+      gender = 'Gents';
+    }
+    specs.gender = gender;
+
     return {
       id: p.id,
       cat: p.cat,
@@ -278,12 +315,12 @@
       name: p.name,
       nameEn: p.name_en || p.nameEn || '',
       price: typeof p.price === 'string' ? parseFloat(p.price) : p.price,
-      gender: p.gender || 'Unisex / All',
+      gender,
       img: p.img,
       stock: p.stock || (p.in_stock ? 'In Stock' : 'Out of Stock'),
       inStock: p.in_stock !== false,
       featured: !!p.featured,
-      specs: p.specs || {}
+      specs
     };
   }
 
@@ -313,7 +350,7 @@
   async function fetchProducts() {
     let staticProducts = [];
     try {
-      const res = await fetch('products.json?v=20261213_152');
+      const res = await fetch('products.json?v=20261213_152c');
       if (res.ok) {
         const json = await res.json();
         if (Array.isArray(json)) staticProducts = json;
@@ -449,7 +486,7 @@
       colors.forEach(c => {
         const opt = document.createElement('option');
         opt.value = c;
-        opt.textContent = `Color: ${c}`;
+        opt.textContent = `Frame Color: ${c}`;
         dom.filterColor.appendChild(opt);
       });
     }
@@ -1037,7 +1074,7 @@
       card.className = 'cart-item-card';
 
       const specTags = [];
-      if (item.specs?.color) specTags.push(`<span class="cart-item-spec-pill">Color: ${escapeHtml(item.specs.color)}</span>`);
+      if (item.specs?.color) specTags.push(`<span class="cart-item-spec-pill">Frame Color: ${escapeHtml(item.specs.color)}</span>`);
       if (item.specs?.size) specTags.push(`<span class="cart-item-spec-pill">Size: ${escapeHtml(item.specs.size)}</span>`);
       if (item.specs?.coating) specTags.push(`<span class="cart-item-spec-pill">Coating: ${escapeHtml(item.specs.coating)}</span>`);
 
@@ -1182,7 +1219,7 @@
     let msg = `Hello Madina Optical!\nI would like to inquire about this product:\n\n`;
     msg += `• Product: ${product.name}\n`;
     msg += `• Code: ${code}\n`;
-    if (color) msg += `• Color: ${color}\n`;
+    if (color) msg += `• Frame Color: ${color}\n`;
     if (size) msg += `• Details: ${size}\n`;
     if (product.price > 0) {
       msg += `• Listed Price: Rs ${product.price}\n`;
@@ -1264,7 +1301,7 @@
         }
 
         msg += `${lineNum}. ${item.name} – Code: ${code}\n`;
-        msg += `   Color: ${color}${size ? ` | Details: ${size}` : ''}\n`;
+        msg += `   Frame Color: ${color}${size ? ` | Details: ${size}` : ''}\n`;
         if (item.price > 0) {
           msg += `   Qty: ${item.qty} × Rs ${item.price.toLocaleString('en-US')} = Rs ${linePrice.toLocaleString('en-US')}\n\n`;
         } else {
@@ -1392,7 +1429,7 @@
         }
 
         msg += `${lineNum}. ${item.name} – Code: ${code}\n`;
-        msg += `   Color: ${color}${size ? ` | Details: ${size}` : ''}\n`;
+        msg += `   Frame Color: ${color}${size ? ` | Details: ${size}` : ''}\n`;
         if (item.price > 0) {
           msg += `   Qty: ${item.qty} × Rs ${item.price.toLocaleString('en-US')} = Rs ${linePrice.toLocaleString('en-US')}\n\n`;
         } else {

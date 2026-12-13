@@ -259,7 +259,7 @@
     "specs": {
       "code": "F-104",
       "brand": "Marie Flower",
-      "color": "Ruby Red Clear",
+      "color": "Ruby Red Transparent",
       "gender": "Unisex / All",
       "condition": "New",
       "stock": "In Stock",
@@ -345,7 +345,7 @@
       "condition": "New",
       "stock": "In Stock",
       "material": "TR90 (Kids Safe & Flexible)",
-      "shape": "Kids",
+      "shape": "Round (Kids)",
       "size": "43-126",
       "weight": "Ultra Light & Flexible",
       "flexible": "Yes (180° Flexible Premium Hinge)",
@@ -2176,7 +2176,7 @@
     "specs": {
       "code": "F-175",
       "brand": "MT. PK Cat",
-      "color": "Gold & Honey",
+      "color": "Golden & Honey",
       "gender": "Unisex / All",
       "condition": "New",
       "stock": "In Stock",
@@ -3547,7 +3547,7 @@
     "specs": {
       "code": "F-202",
       "brand": "3P. Mist Golden",
-      "color": "Standard Classic Shade",
+      "color": "Golden",
       "gender": "Unisex / All",
       "condition": "New",
       "stock": "In Stock",
@@ -3601,7 +3601,7 @@
     "specs": {
       "code": "F-204",
       "brand": "3P. Well well Golden",
-      "color": "Standard Classic Shade",
+      "color": "Golden",
       "gender": "Unisex / All",
       "condition": "New",
       "stock": "In Stock",
