@@ -1,5 +1,5 @@
 /**
- * Tariq Optical Centre - Admin Management Portal Logic (English / LTR)
+ * Madina Optical - Admin Management Portal Logic (English / LTR)
  * Supabase CRUD Operations, Stock Toggle, Pricing Update, Storage & Auth
  */
 

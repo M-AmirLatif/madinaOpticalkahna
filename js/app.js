@@ -1,5 +1,5 @@
 /**
- * Tariq Optical Centre - Main Application Logic
+ * Madina Optical - Main Application Logic
  * Vanilla JavaScript (No frameworks, No dependencies)
  */
 
@@ -616,7 +616,7 @@
       <div class="product-image-container" tabindex="0" role="button" aria-label="Zoom - ${escapeHtml(product.name)}">
         <img 
           src="${escapeHtml(product.img)}" 
-          alt="${escapeHtml(product.name)} - Tariq Optical Centre Kasur" 
+          alt="${escapeHtml(product.name)} - Madina Optical Kahna Nau Lahore" 
           loading="lazy" 
           decoding="async"
           width="800"
@@ -1152,7 +1152,7 @@
     const color = product.specs?.color || 'Standard';
     const size = product.specs?.size || product.specs?.shape || '';
     
-    let msg = `Hello Tariq Optical Centre!\nI would like to inquire about this product:\n\n`;
+    let msg = `Hello Madina Optical!\nI would like to inquire about this product:\n\n`;
     msg += `• Product: ${product.name}\n`;
     msg += `• Code: ${code}\n`;
     if (color) msg += `• Color: ${color}\n`;
@@ -1218,7 +1218,7 @@
     if (!isValid) return;
 
     // Build the formatted WhatsApp order message
-    let msg = `Hello! I would like to place an order with Tariq Optical Centre:\n\n`;
+    let msg = `Hello! I would like to place an order with Madina Optical:\n\n`;
 
     let totalNumeric = 0;
     let hasUnpriced = false;
@@ -1275,7 +1275,7 @@
     if (state.prescriptionFile && navigator.canShare && navigator.canShare({ files: [state.prescriptionFile] })) {
       navigator.share({
         files: [state.prescriptionFile],
-        title: 'Tariq Optical Centre Order',
+        title: 'Madina Optical Order',
         text: msg
       }).then(() => {
         if (dom.orderSuccessCard) {
@@ -1346,7 +1346,7 @@
 
     if (!isValid) return;
 
-    let msg = `Hello! I would like to place an order with Tariq Optical Centre:\n\n`;
+    let msg = `Hello! I would like to place an order with Madina Optical:\n\n`;
 
     let totalNumeric = 0;
     let hasUnpriced = false;
@@ -1402,7 +1402,7 @@
     if (state.prescriptionFile && navigator.canShare && navigator.canShare({ files: [state.prescriptionFile] })) {
       navigator.share({
         files: [state.prescriptionFile],
-        title: 'Tariq Optical Centre Order',
+        title: 'Madina Optical Order',
         text: msg
       }).then(() => {
         if (dom.modalOrderSuccess) dom.modalOrderSuccess.style.display = 'block';

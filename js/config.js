@@ -1,26 +1,26 @@
 /**
- * Tariq Optical Centre - Master Configuration
+ * Madina Optical - Master Configuration
  * All business details, contact information, categories, and specifications map.
  */
 
 const SHOP_CONFIG = {
   // Business Info
-  shopName: "Tariq Optical Centre",
-  shopNameUrdu: "Tariq Optical Centre",
-  shopNameEnglish: "Tariq Optical Centre",
-  ownerName: "Tariq Aziz",
-  ownerNameEnglish: "Tariq Aziz",
-  tagline: "Premium Eyewear, Prescription Glasses & Contact Lenses in Kasur",
-  shortDesc: "Kasur's trusted center for prescription glasses, designer frames, and premium contact lenses.",
+  shopName: "Madina Optical",
+  shopNameUrdu: "Madina Optical",
+  shopNameEnglish: "Madina Optical",
+  ownerName: "Optical Wholesaler & Retailer",
+  ownerNameEnglish: "Optical Wholesaler & Retailer",
+  tagline: "Optical Wholesaler & Retailer — Premium Eyewear, Sunglasses & Contact Lenses in Kahna Nau, Lahore",
+  shortDesc: "Trusted optical wholesaler in Ch. Atta Ellahi Market, Kahna Nau, Lahore for prescription glasses, designer frames, sunglasses, and contact lenses.",
 
   // Contact & Phones
-  primaryPhone: "0308-4454785",
-  secondaryPhone: "0319-4309408",
-  primaryPhoneRaw: "03084454785",
-  secondaryPhoneRaw: "03194309408",
+  primaryPhone: "0321-8834299",
+  secondaryPhone: "+92 321 8834299",
+  primaryPhoneRaw: "03218834299",
+  secondaryPhoneRaw: "+923218834299",
   
   // WhatsApp Number for orders (Country code 92, no leading +)
-  whatsappNumber: "923084454785",
+  whatsappNumber: "923218834299",
   
   // Supabase Configuration (Using dedicated 'products_en' table for 100% independence)
   supabase: {
@@ -30,23 +30,23 @@ const SHOP_CONFIG = {
   },
   
   // Address & Location
-  address: "Niaz Bazar, Kasur, Punjab, Pakistan",
-  addressUrdu: "Niaz Bazar, Kasur, Punjab, Pakistan",
-  addressEnglish: "Niaz Bazar, Kasur, Punjab, Pakistan",
-  city: "Kasur, Punjab",
-  mapsSearchUrl: "https://www.google.com/maps/search/?api=1&query=Niaz+Bazar+Kasur",
+  address: "9998+488 Ch. Atta Ellahi Market, Lahore–Kasur Rd, Kahna Nau, Lahore, Pakistan",
+  addressUrdu: "9998+488 Ch. Atta Ellahi Market, Lahore–Kasur Rd, Kahna Nau, Lahore, Pakistan",
+  addressEnglish: "9998+488 Ch. Atta Ellahi Market, Lahore–Kasur Rd, Kahna Nau, Lahore, Pakistan",
+  city: "Kahna Nau, Lahore",
+  mapsSearchUrl: "https://www.google.com/maps/search/?api=1&query=9998%2B488+Ch.+Atta+Ellahi+Market+Lahore+Kasur+Rd+Kahna+Nau+Lahore+Pakistan",
   
   // Store Timings
   timings: {
     days: "Monday to Sunday (Open 7 Days)",
-    hours: "9:00 AM - 9:00 PM",
+    hours: "Open · Closes 9:00 PM",
     opensAt: "09:00",
     closesAt: "21:00"
   },
 
   // Social Links
   socialLinks: {
-    whatsapp: "https://wa.me/923084454785",
+    whatsapp: "https://wa.me/923218834299",
     facebook: "https://facebook.com",
     instagram: "https://instagram.com"
   },
@@ -161,10 +161,10 @@ const SHOP_CONFIG = {
 
   // Trust Strip Points
   trustPoints: [
-    { icon: "🛡️", title: "100% Authentic & Premium", text: "All our frames and lenses come with guaranteed optical precision and durability." },
+    { icon: "🛡️", title: "100% Authentic & Wholesale Rates", text: "All our frames and lenses come with guaranteed optical precision, durability, and wholesale value." },
     { icon: "👓", title: "Extensive Eyewear Range", text: "From kids to adults, explore modern, lightweight, designer, and rimless frames." },
     { icon: "🩺", title: "Expert Optical Guidance", text: "Professional prescription consultation and precision lens fitting for your visual needs." },
-    { icon: "📦", title: "Home Delivery in Kasur", text: "Convenient home delivery across Kasur city and quick courier shipping across Pakistan." }
+    { icon: "📦", title: "Kahna Nau & Lahore Delivery", text: "Convenient doorstep delivery across Kahna Nau, Lahore, and quick courier shipping across Pakistan." }
   ],
 
   // How to order - 3 steps
@@ -204,10 +204,10 @@ const SHOP_CONFIG = {
 
   // About the shop & owner
   about: {
-    heading: "About Tariq Optical Centre",
-    ownerTitle: "Proprietor: Tariq Aziz",
-    text1: "Located in the historic Niaz Bazar of Kasur, Tariq Optical Centre has been proudly serving valued customers with high-quality eyeglasses, designer frames, sunglasses, and precision optical lenses for years.",
-    text2: "Our core mission is ensuring that every customer receives the ideal eyewear suited to their prescription, facial profile, and lifestyle. We pride ourselves on optical accuracy, premium build quality, and enduring customer trust."
+    heading: "About Madina Optical",
+    ownerTitle: "Optical Wholesaler & Retailer · 4.5 ★ Rated",
+    text1: "Located at Ch. Atta Ellahi Market on Lahore–Kasur Rd in Kahna Nau, Lahore, Madina Optical has been proudly serving both wholesale and retail customers with high-quality eyeglasses, designer frames, sunglasses, and precision optical lenses.",
+    text2: "Our core mission is ensuring that every customer receives the ideal eyewear suited to their prescription, facial profile, and lifestyle. We pride ourselves on optical accuracy, wholesale value, and enduring customer trust."
   }
 };
 
