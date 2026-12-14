@@ -143,12 +143,15 @@
         showLoginScreen();
       }
 
-      // Listen for auth state changes
-      supabaseClient.auth.onAuthStateChange((_event, session) => {
+      // Listen for auth state changes (ignore periodic TOKEN_REFRESHED / duplicate events while dashboard is active)
+      supabaseClient.auth.onAuthStateChange((event, session) => {
         if (session && session.user) {
+          const wasLoggedOut = !currentUser || dashboardSection.style.display === 'none';
           currentUser = session.user;
-          showDashboard();
-        } else {
+          if (wasLoggedOut && event !== 'TOKEN_REFRESHED') {
+            showDashboard();
+          }
+        } else if (event === 'SIGNED_OUT' || !session) {
           currentUser = null;
           showLoginScreen();
         }
@@ -469,11 +472,14 @@
             ${p.type ? `<span class="subcat-text">${escapeHtml(p.type)}</span>` : ''}
           </td>
 
-          <!-- Price with Quick Edit -->
+          <!-- Price with Quick Edit & Save -->
           <td class="cell-price">
-            <div class="price-display">
+            <div class="price-display" data-price-box="${p.id}">
               <span class="price-currency">Rs.</span>
-              <input type="text" inputmode="numeric" class="quick-price-input" value="${p.price || 0}" onchange="quickUpdatePrice(${p.id}, this.value)" title="Edit price and press Enter" />
+              <input type="text" inputmode="numeric" class="quick-price-input" value="${p.price || 0}" readonly onkeydown="handleQuickPriceKey(event, ${p.id})" title="Click Edit to change price" />
+              <button type="button" class="price-inline-btn btn-price-edit" onclick="enableQuickPriceEdit(${p.id}, this)" title="Edit price">✏️</button>
+              <button type="button" class="price-inline-btn btn-price-save" onclick="saveQuickPriceFromBtn(${p.id}, this)" title="Save price" style="display:none;">💾</button>
+              <button type="button" class="price-inline-btn btn-price-cancel" onclick="cancelQuickPriceEdit(${p.id})" title="Cancel" style="display:none;">✕</button>
             </div>
           </td>
 
@@ -532,10 +538,13 @@
             </div>
 
             <div class="mp-footer">
-              <div class="mp-price-group">
+              <div class="mp-price-group" data-price-box="${p.id}">
                 <span class="mp-price-label">Price:</span>
                 <span class="price-currency">Rs.</span>
-                <input type="text" inputmode="numeric" class="quick-price-input" value="${p.price || 0}" onchange="quickUpdatePrice(${p.id}, this.value)" title="Edit price and press Enter" />
+                <input type="text" inputmode="numeric" class="quick-price-input" value="${p.price || 0}" readonly onkeydown="handleQuickPriceKey(event, ${p.id})" title="Click Edit to change price" />
+                <button type="button" class="price-inline-btn btn-price-edit" onclick="enableQuickPriceEdit(${p.id}, this)" title="Edit price">✏️</button>
+                <button type="button" class="price-inline-btn btn-price-save" onclick="saveQuickPriceFromBtn(${p.id}, this)" title="Save price" style="display:none;">💾</button>
+                <button type="button" class="price-inline-btn btn-price-cancel" onclick="cancelQuickPriceEdit(${p.id})" title="Cancel" style="display:none;">✕</button>
               </div>
 
               <button type="button" class="stock-toggle-btn ${p.in_stock ? 'in-stock' : 'out-of-stock'}" onclick="toggleProductStock(${p.id}, ${!p.in_stock})" title="Click to toggle stock status">
@@ -636,6 +645,61 @@
     }
   };
 
+  function setPriceEditMode(id, editing, triggerBtn) {
+    document.querySelectorAll(`[data-price-box="${id}"]`).forEach(box => {
+      const input = box.querySelector('.quick-price-input');
+      const editBtn = box.querySelector('.btn-price-edit');
+      const saveBtn = box.querySelector('.btn-price-save');
+      const cancelBtn = box.querySelector('.btn-price-cancel');
+
+      if (input) input.readOnly = !editing;
+      if (editBtn) editBtn.style.display = editing ? 'none' : 'inline-flex';
+      if (saveBtn) saveBtn.style.display = editing ? 'inline-flex' : 'none';
+      if (cancelBtn) cancelBtn.style.display = editing ? 'inline-flex' : 'none';
+    });
+
+    if (editing && triggerBtn) {
+      const box = triggerBtn.closest(`[data-price-box="${id}"]`);
+      const input = box && box.querySelector('.quick-price-input');
+      if (input) {
+        input.focus();
+        input.select();
+      }
+    }
+  }
+
+  window.enableQuickPriceEdit = function (id, btn) {
+    setPriceEditMode(id, true, btn);
+  };
+
+  window.cancelQuickPriceEdit = function (id) {
+    const prod = allProducts.find(p => p.id === id);
+    const oldPrice = prod ? (parseFloat(prod.price) || 0) : 0;
+    document.querySelectorAll(`[data-id="${id}"] .quick-price-input`).forEach(input => {
+      input.value = oldPrice;
+    });
+    setPriceEditMode(id, false);
+  };
+
+  window.saveQuickPriceFromBtn = function (id, btn) {
+    const box = btn.closest(`[data-price-box="${id}"]`);
+    const input = box && box.querySelector('.quick-price-input');
+    if (input) {
+      quickUpdatePrice(id, input.value);
+    }
+  };
+
+  window.handleQuickPriceKey = function (e, id) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      quickUpdatePrice(id, e.target.value);
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      cancelQuickPriceEdit(id);
+    }
+  };
+
   window.quickUpdatePrice = async function (id, newPriceVal) {
     if (!supabaseClient) return;
 
@@ -653,11 +717,13 @@
     if (!cleanedVal || isNaN(price) || price < 0) {
       showToast('Please enter a valid price.', 'error');
       syncPriceInputs(oldPrice);
+      setPriceEditMode(id, false);
       return;
     }
 
     if (price === oldPrice) {
       syncPriceInputs(oldPrice);
+      setPriceEditMode(id, false);
       return;
     }
 
@@ -670,6 +736,7 @@
 
     if (!confirmed) {
       syncPriceInputs(oldPrice);
+      setPriceEditMode(id, false);
       return;
     }
 
@@ -683,11 +750,13 @@
 
       if (prod) prod.price = price;
       syncPriceInputs(price);
+      setPriceEditMode(id, false);
 
       showToast(`Price successfully updated to Rs. ${price.toLocaleString()}.`, 'success');
     } catch (err) {
       console.error('Quick price update error:', err);
       syncPriceInputs(oldPrice);
+      setPriceEditMode(id, false);
       showToast('Error updating price: ' + err.message, 'error');
     }
   };
