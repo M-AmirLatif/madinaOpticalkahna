@@ -1232,6 +1232,78 @@
     window.open(url, '_blank');
   }
 
+  // Build a formal, owner-readable WhatsApp order message
+  function buildWhatsAppOrderMessage({ name, phone, address, note }) {
+    const orderDate = new Date().toLocaleString('en-PK', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+
+    let msg = `*NEW ORDER – MADINA OPTICAL*\n`;
+    msg += `*Order Date:* ${orderDate}\n\n`;
+
+    let totalNumeric = 0;
+    let hasUnpriced = false;
+
+    if (state.cart.length > 0) {
+      msg += `*1. ORDER ITEMS*\n`;
+      state.cart.forEach((item, index) => {
+        const lineNum = index + 1;
+        const code = item.code || 'N/A';
+        const color = item.specs?.color || 'Standard';
+        const size = item.specs?.size || item.specs?.shape || item.specs?.coating || '';
+        const linePrice = item.price > 0 ? (item.price * item.qty) : 0;
+        if (item.price > 0) {
+          totalNumeric += linePrice;
+        } else {
+          hasUnpriced = true;
+        }
+
+        msg += `${lineNum}. *${item.name}*\n`;
+        msg += `   • Code: ${code}\n`;
+        msg += `   • Color: ${color}${size ? ` | Details: ${size}` : ''}\n`;
+        if (item.price > 0) {
+          msg += `   • Quantity: ${item.qty} × Rs. ${item.price.toLocaleString('en-US')} = *Rs. ${linePrice.toLocaleString('en-US')}*\n`;
+        } else {
+          msg += `   • Quantity: ${item.qty} (Price on inquiry)\n`;
+        }
+      });
+
+      msg += `\n`;
+      if (totalNumeric > 0) {
+        msg += `*Total Payable:* *Rs. ${totalNumeric.toLocaleString('en-US')}*${hasUnpriced ? ' (+ unquoted items to be confirmed)' : ''}\n`;
+      } else {
+        msg += `*Total Payable:* To be confirmed on WhatsApp\n`;
+      }
+    } else {
+      msg += `*1. ORDER TYPE*\n`;
+      msg += `• Prescription Card Consultation / Lens Selection Request\n`;
+    }
+
+    let nextSection = 2;
+    if (state.prescriptionImage) {
+      const fileName = (state.prescriptionFile && state.prescriptionFile.name) ? ` (${state.prescriptionFile.name})` : '';
+      msg += `\n*${nextSection}. PRESCRIPTION / EYE CARD*\n`;
+      msg += `• Status: *Attached by Customer*${fileName}\n`;
+      msg += `• Note: Customer will share the prescription card photo in this chat.\n`;
+      nextSection += 1;
+    }
+
+    msg += `\n*${nextSection}. CUSTOMER DETAILS*\n`;
+    msg += `• *Name:* ${name}\n`;
+    msg += `• *Phone / WhatsApp:* ${phone}\n`;
+    msg += `• *Delivery Address:* ${address}\n`;
+    if (note) {
+      msg += `• *Notes / Prescription:* ${note}\n`;
+    }
+
+    msg += `\nPlease confirm availability and delivery timeline. Thank you!`;
+    return msg;
+  }
+
   // Order Submission & WhatsApp Pre-filled URL Generation
   function handleOrderSubmit(e) {
     e.preventDefault();
@@ -1281,57 +1353,12 @@
 
     if (!isValid) return;
 
-    // Build the formatted WhatsApp order message
-    let msg = `Hello! I would like to place an order with Madina Optical:\n\n`;
-
-    let totalNumeric = 0;
-    let hasUnpriced = false;
-
-    if (state.cart.length > 0) {
-      state.cart.forEach((item, index) => {
-        const lineNum = index + 1;
-        const code = item.code || 'N/A';
-        const color = item.specs?.color || 'Standard';
-        const size = item.specs?.size || item.specs?.shape || item.specs?.coating || '';
-        const linePrice = item.price > 0 ? (item.price * item.qty) : 0;
-        if (item.price > 0) {
-          totalNumeric += linePrice;
-        } else {
-          hasUnpriced = true;
-        }
-
-        msg += `${lineNum}. ${item.name} – Code: ${code}\n`;
-        msg += `   Frame Color: ${color}${size ? ` | Details: ${size}` : ''}\n`;
-        if (item.price > 0) {
-          msg += `   Qty: ${item.qty} × Rs ${item.price.toLocaleString('en-US')} = Rs ${linePrice.toLocaleString('en-US')}\n\n`;
-        } else {
-          msg += `   Qty: ${item.qty} (Price on inquiry)\n\n`;
-        }
-      });
-
-      msg += `------------------------------\n`;
-      if (totalNumeric > 0) {
-        msg += `Total Amount: Rs ${totalNumeric.toLocaleString('en-US')}${hasUnpriced ? ' (+ unquoted items to be confirmed)' : ''}\n`;
-      } else {
-        msg += `Total Amount: To be confirmed on WhatsApp\n`;
-      }
-    } else {
-      msg += `(Customer attached an eye prescription/card for lens selection and advice)\n`;
-    }
-
-    if (state.prescriptionImage) {
-      msg += `------------------------------\n`;
-      msg += `📋 Eye Prescription Card: Attached photo being sent with order\n`;
-      msg += `------------------------------\n`;
-    }
-
-    msg += `Customer Details:\n`;
-    msg += `Name: ${nameInput.value.trim()}\n`;
-    msg += `Phone: ${phoneInput.value.trim()}\n`;
-    msg += `Delivery Address: ${addressInput.value.trim()}\n`;
-    if (noteInput && noteInput.value.trim()) {
-      msg += `Notes / Prescription: ${noteInput.value.trim()}\n`;
-    }
+    const msg = buildWhatsAppOrderMessage({
+      name: nameInput.value.trim(),
+      phone: phoneInput.value.trim(),
+      address: addressInput.value.trim(),
+      note: noteInput ? noteInput.value.trim() : ''
+    });
 
     // Open WhatsApp
     const waUrl = `https://wa.me/${SHOP_CONFIG.whatsappNumber}?text=${encodeURIComponent(msg)}`;
@@ -1410,56 +1437,12 @@
 
     if (!isValid) return;
 
-    let msg = `Hello! I would like to place an order with Madina Optical:\n\n`;
-
-    let totalNumeric = 0;
-    let hasUnpriced = false;
-
-    if (state.cart.length > 0) {
-      state.cart.forEach((item, index) => {
-        const lineNum = index + 1;
-        const code = item.code || 'N/A';
-        const color = item.specs?.color || 'Standard';
-        const size = item.specs?.size || item.specs?.shape || item.specs?.coating || '';
-        const linePrice = item.price > 0 ? (item.price * item.qty) : 0;
-        if (item.price > 0) {
-          totalNumeric += linePrice;
-        } else {
-          hasUnpriced = true;
-        }
-
-        msg += `${lineNum}. ${item.name} – Code: ${code}\n`;
-        msg += `   Frame Color: ${color}${size ? ` | Details: ${size}` : ''}\n`;
-        if (item.price > 0) {
-          msg += `   Qty: ${item.qty} × Rs ${item.price.toLocaleString('en-US')} = Rs ${linePrice.toLocaleString('en-US')}\n\n`;
-        } else {
-          msg += `   Qty: ${item.qty} (Price on inquiry)\n\n`;
-        }
-      });
-
-      msg += `------------------------------\n`;
-      if (totalNumeric > 0) {
-        msg += `Total Amount: Rs ${totalNumeric.toLocaleString('en-US')}${hasUnpriced ? ' (+ unquoted items to be confirmed)' : ''}\n`;
-      } else {
-        msg += `Total Amount: To be confirmed on WhatsApp\n`;
-      }
-    } else {
-      msg += `(Customer attached an eye prescription/card for lens selection and advice)\n`;
-    }
-
-    if (state.prescriptionImage) {
-      msg += `------------------------------\n`;
-      msg += `📋 Eye Prescription Card: Attached photo being sent with order\n`;
-      msg += `------------------------------\n`;
-    }
-
-    msg += `Customer Details:\n`;
-    msg += `Name: ${nameInput.value.trim()}\n`;
-    msg += `Phone: ${phoneInput.value.trim()}\n`;
-    msg += `Delivery Address: ${addressInput.value.trim()}\n`;
-    if (noteInput && noteInput.value.trim()) {
-      msg += `Notes / Prescription: ${noteInput.value.trim()}\n`;
-    }
+    const msg = buildWhatsAppOrderMessage({
+      name: nameInput.value.trim(),
+      phone: phoneInput.value.trim(),
+      address: addressInput.value.trim(),
+      note: noteInput ? noteInput.value.trim() : ''
+    });
 
     const waUrl = `https://wa.me/${SHOP_CONFIG.whatsappNumber}?text=${encodeURIComponent(msg)}`;
 
