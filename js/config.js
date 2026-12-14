@@ -22,10 +22,10 @@ const SHOP_CONFIG = {
   // WhatsApp Number for orders (Country code 92, no leading +)
   whatsappNumber: "923218834299",
   
-  // Supabase Configuration (Using dedicated 'products_en' table for 100% independence)
+  // Supabase Configuration (Dedicated Madina Optical Supabase project)
   supabase: {
-    url: "https://iwtpzgkxdrjgoalpvcyu.supabase.co",
-    anonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml3dHB6Z2t4ZHJqZ29hbHB2Y3l1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1MDU0NTcsImV4cCI6MjExMTA4MTQ1N30.B7KwtbDuY97oOR-Qt-pPRJ9wFKie4i9y-54bX7A0XvE",
+    url: "https://ddlvxohavraxzpglyorq.supabase.co",
+    anonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRkbHZ4b2hhdnJheHpwZ2x5b3JxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyNDgwOTEsImV4cCI6MjExMjgyNDA5MX0.sZSRc9sWXg68Fr-sELYvQzn8U_SG5lnUsKE0txYxBh0",
     table: "products_en"
   },
   

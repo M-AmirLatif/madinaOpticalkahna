@@ -6,9 +6,9 @@
 (function () {
   'use strict';
 
-  // Hardcoded Supabase Configuration (Using dedicated 'products_en' table for 100% independence)
-  const TOC_SUPABASE_URL = "https://iwtpzgkxdrjgoalpvcyu.supabase.co";
-  const TOC_SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml3dHB6Z2t4ZHJqZ29hbHB2Y3l1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1MDU0NTcsImV4cCI6MjExMTA4MTQ1N30.B7KwtbDuY97oOR-Qt-pPRJ9wFKie4i9y-54bX7A0XvE";
+  // Hardcoded Supabase Configuration (Dedicated Madina Optical Supabase project)
+  const TOC_SUPABASE_URL = "https://ddlvxohavraxzpglyorq.supabase.co";
+  const TOC_SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRkbHZ4b2hhdnJheHpwZ2x5b3JxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyNDgwOTEsImV4cCI6MjExMjgyNDA5MX0.sZSRc9sWXg68Fr-sELYvQzn8U_SG5lnUsKE0txYxBh0";
   const TOC_PRODUCTS_TABLE = (window.SHOP_CONFIG && SHOP_CONFIG.supabase && SHOP_CONFIG.supabase.table) || "products_en";
 
   // State Management
