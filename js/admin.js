@@ -473,7 +473,7 @@
           <td class="cell-price">
             <div class="price-display">
               <span class="price-currency">Rs.</span>
-              <input type="number" class="quick-price-input" value="${p.price || 0}" min="0" onchange="quickUpdatePrice(${p.id}, this.value)" title="Change price and press Enter" />
+              <input type="text" inputmode="numeric" class="quick-price-input" value="${p.price || 0}" onchange="quickUpdatePrice(${p.id}, this.value)" title="Edit price and press Enter" />
             </div>
           </td>
 
@@ -535,7 +535,7 @@
               <div class="mp-price-group">
                 <span class="mp-price-label">Price:</span>
                 <span class="price-currency">Rs.</span>
-                <input type="number" class="quick-price-input" value="${p.price || 0}" min="0" onchange="quickUpdatePrice(${p.id}, this.value)" title="Change price and press Enter" />
+                <input type="text" inputmode="numeric" class="quick-price-input" value="${p.price || 0}" onchange="quickUpdatePrice(${p.id}, this.value)" title="Edit price and press Enter" />
               </div>
 
               <button type="button" class="stock-toggle-btn ${p.in_stock ? 'in-stock' : 'out-of-stock'}" onclick="toggleProductStock(${p.id}, ${!p.in_stock})" title="Click to toggle stock status">
@@ -564,6 +564,17 @@
   window.toggleProductStock = async function (id, newInStock) {
     if (!supabaseClient) return;
 
+    const prod = allProducts.find(p => p.id === id);
+    const label = prod ? `${prod.name} (${prod.code})` : `Product #${id}`;
+    const targetStatus = newInStock ? 'In Stock (Live)' : 'Hidden / Out of Stock';
+
+    const confirmed = await requestConfirmation({
+      title: '📦 Confirm Stock Change',
+      message: `Are you sure you want to mark "${label}" as ${targetStatus}?`,
+      confirmText: newInStock ? 'Mark In Stock' : 'Mark Hidden'
+    });
+    if (!confirmed) return;
+
     try {
       const stockText = newInStock ? 'In Stock' : 'Out of Stock';
 
@@ -578,7 +589,6 @@
       if (error) throw error;
 
       // Update local state
-      const prod = allProducts.find(p => p.id === id);
       if (prod) {
         prod.in_stock = newInStock;
         prod.stock = stockText;
@@ -629,9 +639,37 @@
   window.quickUpdatePrice = async function (id, newPriceVal) {
     if (!supabaseClient) return;
 
-    const price = parseFloat(newPriceVal);
-    if (isNaN(price) || price < 0) {
+    const prod = allProducts.find(p => p.id === id);
+    const oldPrice = prod ? (parseFloat(prod.price) || 0) : 0;
+    const cleanedVal = String(newPriceVal || '').replace(/,/g, '').trim();
+    const price = parseFloat(cleanedVal);
+
+    const syncPriceInputs = (val) => {
+      document.querySelectorAll(`[data-id="${id}"] .quick-price-input`).forEach(input => {
+        input.value = val;
+      });
+    };
+
+    if (!cleanedVal || isNaN(price) || price < 0) {
       showToast('Please enter a valid price.', 'error');
+      syncPriceInputs(oldPrice);
+      return;
+    }
+
+    if (price === oldPrice) {
+      syncPriceInputs(oldPrice);
+      return;
+    }
+
+    const label = prod ? `${prod.name} (${prod.code})` : `Product #${id}`;
+    const confirmed = await requestConfirmation({
+      title: '💰 Confirm Price Change',
+      message: `Change price of "${label}" from Rs. ${oldPrice.toLocaleString()} to Rs. ${price.toLocaleString()}?`,
+      confirmText: 'Update Price'
+    });
+
+    if (!confirmed) {
+      syncPriceInputs(oldPrice);
       return;
     }
 
@@ -643,17 +681,13 @@
 
       if (error) throw error;
 
-      const prod = allProducts.find(p => p.id === id);
       if (prod) prod.price = price;
-
-      // Sync both desktop and mobile price inputs
-      document.querySelectorAll(`[data-id="${id}"] .quick-price-input`).forEach(input => {
-        input.value = price;
-      });
+      syncPriceInputs(price);
 
       showToast(`Price successfully updated to Rs. ${price.toLocaleString()}.`, 'success');
     } catch (err) {
       console.error('Quick price update error:', err);
+      syncPriceInputs(oldPrice);
       showToast('Error updating price: ' + err.message, 'error');
     }
   };
@@ -891,6 +925,26 @@
     e.preventDefault();
     if (!supabaseClient) return;
 
+    const isEditing = !!prodFormId.value;
+    const codeVal = prodCode.value.trim();
+    const nameVal = prodName.value.trim();
+    const parsedPrice = parseFloat(String(prodPrice.value || '').replace(/,/g, '').trim());
+
+    if (isNaN(parsedPrice) || parsedPrice < 0) {
+      showToast('Please enter a valid price.', 'error');
+      prodPrice.focus();
+      return;
+    }
+
+    const confirmed = await requestConfirmation({
+      title: isEditing ? '✏️ Confirm Update Product' : '➕ Confirm Add Product',
+      message: isEditing
+        ? `Save changes to "${nameVal}" (Code: ${codeVal}, Price: Rs. ${parsedPrice.toLocaleString()})?`
+        : `Add new product "${nameVal}" (Code: ${codeVal}, Price: Rs. ${parsedPrice.toLocaleString()})?`,
+      confirmText: isEditing ? 'Yes, Save Changes' : 'Yes, Add Product'
+    });
+    if (!confirmed) return;
+
     const btnSave = document.getElementById('btnSaveProduct');
     btnSave.disabled = true;
     btnSave.innerHTML = '<span>Saving...</span>';
@@ -936,7 +990,7 @@
         type: finalType,
         name: prodName.value.trim(),
         name_en: null,
-        price: parseFloat(prodPrice.value) || 0,
+        price: parsedPrice,
         gender: 'Unisex / All',
         img: imgPath,
         stock: isInStock ? 'In Stock' : 'Out of Stock',
@@ -1036,23 +1090,29 @@
       });
     });
 
-    // Close modal handlers
+    // Close modal handlers (ignore confirmActionModal which manages its own Promise)
     document.querySelectorAll('.close-modal-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('.modal-backdrop').forEach(m => closeModal(m));
+        document.querySelectorAll('.modal-backdrop:not(#confirmActionModal)').forEach(m => closeModal(m));
       });
     });
 
     // Close modal on backdrop click
-    document.querySelectorAll('.modal-backdrop').forEach(modal => {
+    document.querySelectorAll('.modal-backdrop:not(#confirmActionModal)').forEach(modal => {
       modal.addEventListener('click', (e) => {
         if (e.target === modal) closeModal(modal);
       });
     });
 
-    // Escape key closes modals
+    // Escape key closes topmost open modal
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
+        const confirmModal = document.getElementById('confirmActionModal');
+        if (confirmModal && confirmModal.classList.contains('open')) {
+          const cancelBtn = document.getElementById('btnCancelAction');
+          if (cancelBtn) cancelBtn.click();
+          return;
+        }
         document.querySelectorAll('.modal-backdrop.open').forEach(m => closeModal(m));
       }
     });
@@ -1060,16 +1120,61 @@
 
   // ==================== UTILITIES ====================
 
+  function requestConfirmation({ title = '⚠️ Confirm Action', message = 'Are you sure?', confirmText = 'Confirm' } = {}) {
+    const confirmModal = document.getElementById('confirmActionModal');
+    const titleEl = document.getElementById('confirmActionTitle');
+    const msgEl = document.getElementById('confirmActionMessage');
+    const proceedBtn = document.getElementById('btnProceedAction');
+    const cancelBtn = document.getElementById('btnCancelAction');
+    const closeBtn = document.getElementById('btnCloseConfirmAction');
+
+    if (!confirmModal || !proceedBtn || !cancelBtn) {
+      return Promise.resolve(window.confirm(message));
+    }
+
+    if (titleEl) titleEl.textContent = title;
+    if (msgEl) msgEl.textContent = message;
+    proceedBtn.textContent = confirmText;
+
+    openModal(confirmModal);
+
+    return new Promise((resolve) => {
+      const cleanup = (result) => {
+        proceedBtn.removeEventListener('click', onConfirm);
+        cancelBtn.removeEventListener('click', onCancel);
+        if (closeBtn) closeBtn.removeEventListener('click', onCancel);
+        confirmModal.removeEventListener('click', onBackdrop);
+        closeModal(confirmModal);
+        resolve(result);
+      };
+
+      const onConfirm = () => cleanup(true);
+      const onCancel = () => cleanup(false);
+      const onBackdrop = (e) => {
+        if (e.target === confirmModal) cleanup(false);
+      };
+
+      proceedBtn.addEventListener('click', onConfirm);
+      cancelBtn.addEventListener('click', onCancel);
+      if (closeBtn) closeBtn.addEventListener('click', onCancel);
+      confirmModal.addEventListener('click', onBackdrop);
+    });
+  }
+
   function openModal(modal) {
     if (!modal) return;
     modal.classList.add('open');
-    document.body.style.overflow = 'hidden';
+    document.documentElement.classList.add('modal-open');
+    document.body.classList.add('modal-open');
   }
 
   function closeModal(modal) {
     if (!modal) return;
     modal.classList.remove('open');
-    document.body.style.overflow = '';
+    if (document.querySelectorAll('.modal-backdrop.open').length === 0) {
+      document.documentElement.classList.remove('modal-open');
+      document.body.classList.remove('modal-open');
+    }
   }
 
   function showToast(message, type = 'success') {

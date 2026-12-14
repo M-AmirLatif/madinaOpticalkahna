@@ -628,6 +628,21 @@ textarea.form-control {
   color: #fff;
   font-size: 0.85rem;
   text-align: center;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.quick-price-input::-webkit-outer-spin-button,
+.quick-price-input::-webkit-inner-spin-button,
+#prodPrice::-webkit-outer-spin-button,
+#prodPrice::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+#prodPrice {
+  -moz-appearance: textfield;
+  appearance: textfield;
 }
 
 /* Stock Status Badge Button */
@@ -668,6 +683,14 @@ textarea.form-control {
   color: #fff;
 }
 
+/* Scroll lock when any modal is open */
+html.modal-open,
+body.modal-open {
+  overflow: hidden !important;
+  height: 100%;
+  overscroll-behavior: none;
+}
+
 /* Modals */
 .modal-backdrop {
   position: fixed;
@@ -685,6 +708,12 @@ textarea.form-control {
   z-index: 1000;
   padding: 1rem;
   box-sizing: border-box;
+  overscroll-behavior: contain;
+  overflow: hidden;
+}
+
+.modal-backdrop.confirm-layer {
+  z-index: 1100;
 }
 
 .modal-backdrop.open {
@@ -699,6 +728,8 @@ textarea.form-control {
   max-width: 650px;
   max-height: 90vh;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
   box-shadow: var(--shadow-lg);
   animation: modalFadeIn 0.25s ease-out;
   margin: auto;
