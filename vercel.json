@@ -1,5 +1,18 @@
 {
   "cleanUrls": true,
+  "redirects": [
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "(?!madina-optical-centre\\.vercel\\.app$).+"
+        }
+      ],
+      "destination": "https://madina-optical-centre.vercel.app/$1",
+      "permanent": true
+    }
+  ],
   "headers": [
     {
       "source": "/images/(.*)",
