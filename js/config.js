@@ -212,7 +212,10 @@ const SHOP_CONFIG = {
   }
 };
 
-// Freeze object to prevent unintended mutations
+// Freeze object to prevent unintended mutations and expose on window
 if (typeof Object.freeze === 'function') {
   Object.freeze(SHOP_CONFIG);
+}
+if (typeof window !== 'undefined') {
+  window.SHOP_CONFIG = SHOP_CONFIG;
 }
