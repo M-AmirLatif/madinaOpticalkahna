@@ -3168,15 +3168,20 @@ body.drawer-locked {
 }
 
 .since-year-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
   background: #082126;
   color: #F9E08D;
-  padding: 0.18rem 0.65rem;
+  padding: 0.2rem 0.78rem;
   border-radius: var(--radius-pill);
   font-size: 0.92rem;
   font-weight: 900;
   letter-spacing: 0.08em;
   border: 1px solid rgba(249, 224, 141, 0.55);
   box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45);
+  flex-shrink: 0;
 }
 
 .since-divider {
